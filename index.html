@@ -372,8 +372,12 @@ footer .logo { align-items: center; }
   <button class="lb-next" type="button" aria-label="Next photo">›</button>
 </div>
 
+<!-- Visit and order-form counts (GoatCounter: free, no cookies, no form contents sent). Dashboard: https://alzaria.goatcounter.com -->
+<script data-goatcounter="https://alzaria.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 (() => {
+  // Records a named event (no personal data). Never lets analytics break the page.
+  const track = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (_) {} };
   const figs = [...document.querySelectorAll('#grid figure')];
   document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -403,8 +407,10 @@ footer .logo { align-items: center; }
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data)
     }).then(r => r.json()).then(res => {
       if (String(res.success) !== 'true') throw new Error(res.message || 'failed');
+      track('order-form-sent');
       f.reset(); note.textContent = 'Thank you! Your request was sent. We will be in touch soon.';
     }).catch(() => {
+      track('order-form-failed');
       note.textContent = 'Sorry, your request could not be sent. Please call or email us instead.';
     }).finally(() => { btn.disabled = false; });
   });
